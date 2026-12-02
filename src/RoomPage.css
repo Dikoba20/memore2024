@@ -1375,3 +1375,333 @@
     display: none;
   }
 }
+
+
+
+/* =========================================================
+   CORRECTIONS RESPONSIVE — page des salles
+   ========================================================= */
+
+.room-page {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.room-page img,
+.room-page video,
+.room-page iframe {
+  max-width: 100%;
+}
+
+.room-navbar > *,
+.room-hero-content,
+.discoveries-heading,
+.discovery-content,
+.discovery-details,
+.room-fact-section,
+.fact-content {
+  min-width: 0;
+}
+
+.discoveries-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+
+.discovery-card.expanded {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
+}
+
+.video-container {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .room-fact-section {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    margin-inline: var(--gutter);
+  }
+
+  .fact-content p {
+    margin-inline: auto;
+  }
+
+  .discovery-card.expanded {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .discovery-card.expanded .discovery-image {
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+
+  .discovery-card.expanded .discovery-image::after {
+    background: linear-gradient(to top, #07162a 2%, transparent 55%);
+  }
+
+  .discovery-card.expanded .discovery-content {
+    padding: 26px;
+  }
+}
+
+@media (max-width: 700px) {
+  .room-page {
+    --gutter: 18px;
+    --nav-h: 62px;
+  }
+
+  .room-navbar {
+    position: sticky;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding-inline: var(--gutter);
+  }
+
+  .back-button {
+    max-width: 100%;
+    padding: 9px 12px;
+    font-size: 0.78rem;
+  }
+
+  .room-logo {
+    justify-self: end;
+    gap: 7px;
+    font-size: 1rem;
+  }
+
+  .room-logo::before {
+    width: 30px;
+    height: 30px;
+  }
+
+  .room-hero {
+    min-height: auto;
+    padding: 58px var(--gutter) 86px;
+  }
+
+  .room-hero-content {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .room-hero h1 {
+    max-width: 100%;
+    font-size: clamp(2.35rem, 11vw, 4rem);
+    line-height: 1.04;
+    overflow-wrap: anywhere;
+  }
+
+  .room-hero-description {
+    max-width: 44ch;
+    margin-bottom: 26px;
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  .room-main-icon {
+    margin: 22px 0 18px;
+  }
+
+  .room-hero-orbit.room-orbit-one {
+    width: min(560px, 125vw);
+  }
+
+  .room-hero-orbit.room-orbit-two {
+    width: min(700px, 150vw);
+  }
+
+  .room-introduction {
+    padding: 64px var(--gutter) 48px;
+  }
+
+  .room-introduction h2,
+  .discoveries-heading h2,
+  .future-section h2,
+  .visitor-idea-section h2,
+  .video-experience h2 {
+    margin: 20px 0;
+    font-size: clamp(1.85rem, 8.5vw, 2.8rem);
+    line-height: 1.12;
+  }
+
+  .room-introduction p,
+  .discoveries-heading p,
+  .future-section p,
+  .visitor-idea-section > p,
+  .video-experience > p {
+    font-size: 0.94rem;
+    line-height: 1.7;
+  }
+
+  .discoveries-section,
+  .video-experience {
+    padding: 64px var(--gutter);
+  }
+
+  .discoveries-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 30px;
+  }
+
+  .discovery-counter {
+    gap: 8px;
+  }
+
+  .discovery-counter strong {
+    font-size: 3.2rem;
+  }
+
+  .discoveries-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .discovery-card,
+  .discovery-card.expanded {
+    width: 100%;
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 22px;
+  }
+
+  .discovery-image,
+  .discovery-card.expanded .discovery-image {
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+  }
+
+  .discovery-card.expanded .discovery-image::after {
+    background: linear-gradient(to top, #07162a 2%, transparent 55%);
+  }
+
+  .discovery-content,
+  .discovery-card.expanded .discovery-content {
+    padding: 10px 20px 24px;
+  }
+
+  .discovery-content h3 {
+    font-size: 1.35rem;
+  }
+
+  .discovery-short,
+  .detail-block p,
+  .future-detail p {
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .discovery-details {
+    gap: 18px;
+    margin-top: 20px;
+    padding-top: 20px;
+  }
+
+  .future-detail {
+    padding: 16px;
+  }
+
+  .video-container {
+    margin-top: 28px;
+    border-radius: 18px;
+  }
+
+  .room-fact-section {
+    margin: 48px var(--gutter);
+    padding: 28px 20px;
+    gap: 20px;
+    border-radius: 24px;
+  }
+
+  .fact-visual {
+    width: 140px;
+    height: 140px;
+  }
+
+  .fact-orbit {
+    width: 112px;
+    height: 112px;
+  }
+
+  .fact-orbit > span::before {
+    width: 48px;
+    height: 48px;
+  }
+
+  .fact-content h2 {
+    font-size: 1.6rem;
+  }
+
+  .fact-content p {
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+
+  .visitor-idea-section {
+    padding-inline: var(--gutter);
+  }
+
+  .idea-form,
+  .idea-form-footer {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .idea-form input,
+  .idea-form textarea,
+  .idea-form select {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .idea-form-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .idea-form-footer button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .room-page {
+    --gutter: 14px;
+  }
+
+  .room-navbar {
+    gap: 5px;
+  }
+
+  .back-button {
+    gap: 5px;
+    padding: 8px 9px;
+    font-size: 0.72rem;
+  }
+
+  .room-logo {
+    font-size: 0.9rem;
+  }
+
+  .room-logo::before {
+    width: 26px;
+    height: 26px;
+  }
+
+  .room-hero h1 {
+    font-size: 2.25rem;
+  }
+
+  .discovery-content,
+  .discovery-card.expanded .discovery-content {
+    padding-inline: 16px;
+  }
+
+  .room-fact-section {
+    padding-inline: 16px;
+  }
+}

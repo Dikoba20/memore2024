@@ -1496,3 +1496,283 @@ footer small {
     font-size: 0.75rem;
   }
 }
+
+
+
+/* =========================================================
+   CORRECTIONS RESPONSIVE — téléphone et tablette
+   Ajoutées pour éviter les débordements et les éléments serrés.
+   ========================================================= */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+.museum,
+.museum * {
+  min-width: 0;
+}
+
+.museum img,
+.museum video,
+.museum iframe {
+  max-width: 100%;
+}
+
+@media (max-width: 1000px) {
+  .hero {
+    width: 100%;
+    gap: 20px;
+  }
+
+  .hero-content {
+    width: 100%;
+  }
+
+  .hero-visual {
+    width: min(420px, 82vw);
+    max-width: 100%;
+  }
+
+  .hero-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-info div + div {
+    border-left: 0;
+  }
+
+  .hero-info div:nth-child(even) {
+    border-left: 1px solid var(--line);
+  }
+
+  .hero-info div:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 650px) {
+  :root {
+    --gutter: 18px;
+    --nav-h: 60px;
+  }
+
+  .navbar {
+    top: 8px;
+    width: calc(100% - 16px);
+    min-height: var(--nav-h);
+    height: auto;
+    padding: 8px 10px 8px 16px;
+    gap: 8px;
+  }
+
+  .logo {
+    font-size: 1.08rem;
+    white-space: nowrap;
+  }
+
+  .nav-button {
+    padding: 10px 14px;
+    white-space: nowrap;
+  }
+
+  .hero {
+    min-height: auto;
+    padding: 112px var(--gutter) 56px;
+    gap: 12px;
+  }
+
+  .hero-content {
+    max-width: 100%;
+  }
+
+  .eyebrow {
+    max-width: 100%;
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .hero h1 {
+    max-width: 100%;
+    margin: 22px 0 18px;
+    font-size: clamp(2.35rem, 11.5vw, 3.7rem);
+    line-height: 1.04;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-description {
+    max-width: 42ch;
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  .hero-buttons {
+    margin-top: 24px;
+    gap: 10px;
+  }
+
+  .primary-button,
+  .secondary-button {
+    min-height: 48px;
+    padding: 13px 18px;
+    font-size: 0.88rem;
+  }
+
+  .hero-info {
+    margin-top: 30px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-info div {
+    padding: 14px 10px;
+  }
+
+  .hero-info strong {
+    font-size: 1.15rem;
+  }
+
+  .hero-info span {
+    font-size: 0.72rem;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-visual {
+    width: min(310px, 78vw);
+    margin: 18px auto 0;
+  }
+
+  .floating-card {
+    max-width: 46%;
+    padding: 8px 10px;
+    font-size: 0.68rem;
+  }
+
+  .intro-section,
+  .explore-section,
+  .rooms-section,
+  .museum-search-section {
+    padding: 68px var(--gutter);
+  }
+
+  .intro-section h2,
+  .explore-section h2,
+  .rooms-heading h2,
+  .museum-search-content h2 {
+    margin: 20px auto;
+    font-size: clamp(1.9rem, 9vw, 2.7rem);
+    line-height: 1.1;
+  }
+
+  .intro-section p,
+  .rooms-heading p,
+  .museum-search-content > p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .periods {
+    gap: 12px;
+    margin-top: 34px;
+  }
+
+  .period-card,
+  .period-card:last-child:nth-child(odd) {
+    min-height: 220px;
+    padding: 24px 20px;
+    border-radius: 22px;
+  }
+
+  .period-card h3 {
+    margin: 30px 0 10px;
+    font-size: 1.65rem;
+  }
+
+  .period-card p {
+    font-size: 0.9rem;
+  }
+
+  .rooms-grid {
+    gap: 12px;
+  }
+
+  .room-card {
+    min-height: 0;
+    padding: 24px 20px;
+  }
+
+  .room-card h3 {
+    font-size: 1.35rem;
+  }
+
+  .room-card p {
+    font-size: 0.9rem;
+  }
+
+  .rooms-heading {
+    margin-bottom: 30px;
+  }
+
+  .museum-search-box {
+    width: 100%;
+    border-radius: 22px;
+  }
+
+  .search-suggestions {
+    gap: 8px;
+  }
+
+  .search-suggestions button {
+    padding: 7px 12px;
+    font-size: 0.75rem;
+  }
+
+  .search-result {
+    align-items: flex-start;
+  }
+
+  .search-result-year {
+    white-space: normal;
+    text-align: right;
+  }
+
+  footer {
+    padding: 48px var(--gutter) 36px;
+  }
+}
+
+@media (max-width: 380px) {
+  .navbar {
+    padding-left: 12px;
+    padding-right: 8px;
+  }
+
+  .logo {
+    font-size: 0.98rem;
+  }
+
+  .nav-button {
+    padding: 9px 11px;
+    font-size: 0.75rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.1rem, 10.8vw, 2.7rem);
+  }
+
+  .hero-info strong {
+    font-size: 1.02rem;
+  }
+
+  .search-result-icon {
+    width: 34px;
+    height: 34px;
+  }
+}

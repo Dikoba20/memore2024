@@ -705,19 +705,30 @@ export function useReveal(key) {
       return;
     }
 
+    // Une image cachée par un rideau (clip-path) a une surface visible nulle :
+    // on surveille donc son parent, et on pose la classe sur l'image elle-même.
+    const targets = new Map();
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
-          const el = entry.target;
+          const el = targets.get(entry.target);
           el.classList.add(el.classList.contains("reveal") ? "visible" : "in-view");
-          observer.unobserve(el);
+          observer.unobserve(entry.target);
         });
       },
       { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
     );
 
-    els.forEach((el) => observer.observe(el));
+    els.forEach((el) => {
+      const watched =
+        el.classList.contains("reveal-media") && el.parentElement
+          ? el.parentElement
+          : el;
+      targets.set(watched, el);
+      observer.observe(watched);
+    });
     return () => observer.disconnect();
   }, [key]);
 }

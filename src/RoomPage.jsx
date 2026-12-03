@@ -595,13 +595,13 @@ function RoomPage({ room, onBack }) {
         <div className="discoveries-grid">
           {currentRoom.discoveries.map((discovery, index) => (
             <article
-              className={`discovery-card reveal-media ${
+              className={`discovery-card ${
                 expandedCard === index ? "expanded" : ""
               }`}
               style={{ "--i": index % 2 }}
               key={`${currentRoom.number}-${discovery.title}`}
             >
-              <div className="discovery-image">
+              <div className="discovery-image reveal-media">
                 <RevealImage src={discovery.image} alt={discovery.title} />
 
                 <span className="discovery-year">{discovery.year}</span>

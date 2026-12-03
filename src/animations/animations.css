@@ -784,11 +784,11 @@
   transition: clip-path 1.2s cubic-bezier(0.77, 0, 0.18, 1) calc(var(--i, 0) * 0.12s);
 }
 
-.discovery-card.in-view .discovery-image {
+.discovery-image.in-view {
   clip-path: inset(0 0 0 0 round 0);
 }
 
-.discovery-card.in-view .discovery-image img.reveal-img.is-loaded {
+.discovery-image.in-view img.reveal-img.is-loaded {
   scale: 1;
   animation: kenburns 22s ease-in-out 1.8s infinite alternate;
 }
@@ -812,8 +812,8 @@
   transition: opacity 0.6s var(--ease) 0.9s, translate 0.6s var(--ease) 0.9s;
 }
 
-.discovery-card.in-view .discovery-year,
-.discovery-card.in-view .image-number {
+.discovery-image.in-view .discovery-year,
+.discovery-image.in-view .image-number {
   opacity: 1;
   translate: 0 0;
 }

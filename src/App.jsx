@@ -11,8 +11,12 @@ import {
   ScrollProgress,
   CountUp,
   useMotionEffects,
+  useReveal,
   shouldPlayIntro,
+  Earth,
 } from "./animations/Effects";
+import earthDay from "./assets/earth-day.jpg";
+import earthNight from "./assets/earth-night.jpg";
 
 /* =====================================================
    LES SALLES DU MUSÉE
@@ -312,29 +316,7 @@ function App() {
      ANIMATIONS AU DÉFILEMENT
   ===================================================== */
 
-  useEffect(() => {
-    if (selectedRoom || adminPath.startsWith("/admin")) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-
-    document.querySelectorAll(".reveal").forEach((element) => {
-      observer.observe(element);
-    });
-
-    return () => observer.disconnect();
-  }, [selectedRoom, adminPath]);
+  useReveal(`${selectedRoom?.title || "accueil"}-${adminPath}`);
 
   /* =====================================================
      EFFETS INTERACTIFS (parallaxe, cartes 3D, boutons…)
@@ -400,8 +382,12 @@ function App() {
   if (selectedRoom) {
     return (
       <RoomPage
+        key={selectedRoom.title}
         room={selectedRoom}
-        onBack={() => setSelectedRoom(null)}
+        onBack={() => {
+          setSelectedRoom(null);
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }}
       />
     );
   }
@@ -533,7 +519,8 @@ function App() {
             <span className="satellite"></span>
           </div>
 
-          <div className="planet">
+          <div className="planet planet--earth">
+            <Earth daySrc={earthDay} nightSrc={earthNight} />
             <div className="planet-glow"></div>
           </div>
 

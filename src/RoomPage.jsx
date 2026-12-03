@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./RoomPage.css";
+import { RevealImage, CountUp } from "./animations/Effects";
 
 const roomsData = [
   {
@@ -535,7 +536,20 @@ function RoomPage({ room, onBack }) {
 
           <div className="room-main-icon">{currentRoom.icon}</div>
 
-          <h1>{currentRoom.title}</h1>
+          <h1 aria-label={currentRoom.title}>
+            {currentRoom.title.split(" ").map((word, i) => (
+              <span key={`${word}-${i}`} aria-hidden="true">
+                <span className="word">
+                  <span
+                    className="word-inner"
+                    style={{ animationDelay: `${0.35 + i * 0.08}s` }}
+                  >
+                    {word}
+                  </span>
+                </span>{" "}
+              </span>
+            ))}
+          </h1>
 
           <p className="room-hero-description">{currentRoom.description}</p>
 
@@ -548,7 +562,7 @@ function RoomPage({ room, onBack }) {
         </div>
       </section>
 
-      <section className="room-introduction">
+      <section className="room-introduction reveal">
         <div className="room-section-label">BIENVENUE DANS CET UNIVERS</div>
 
         <h2>
@@ -560,7 +574,7 @@ function RoomPage({ room, onBack }) {
       </section>
 
       <section className="discoveries-section">
-        <div className="discoveries-heading">
+        <div className="discoveries-heading reveal">
           <div>
             <span className="room-section-label">EXPOSITION PERMANENTE</span>
             <h2>Les grandes découvertes</h2>
@@ -581,17 +595,14 @@ function RoomPage({ room, onBack }) {
         <div className="discoveries-grid">
           {currentRoom.discoveries.map((discovery, index) => (
             <article
-              className={`discovery-card ${
+              className={`discovery-card reveal-media ${
                 expandedCard === index ? "expanded" : ""
               }`}
+              style={{ "--i": index % 2 }}
               key={`${currentRoom.number}-${discovery.title}`}
             >
               <div className="discovery-image">
-                <img
-                  src={discovery.image}
-                  alt={discovery.title}
-                  loading="lazy"
-                />
+                <RevealImage src={discovery.image} alt={discovery.title} />
 
                 <span className="discovery-year">{discovery.year}</span>
 
@@ -661,7 +672,7 @@ function RoomPage({ room, onBack }) {
       </section>
 
       {currentRoom.theme === "space" && (
-        <section className="video-experience">
+        <section className="video-experience reveal">
           <div className="room-section-label">EXPÉRIENCE IMMERSIVE</div>
 
           <h2>Vivez l'arrivée sur Mars</h2>
@@ -703,7 +714,7 @@ function RoomPage({ room, onBack }) {
           <div className="fact-particle particle-three"></div>
         </div>
 
-        <div className="fact-content">
+        <div className="fact-content reveal">
           <span className="room-section-label">LE SAVIEZ-VOUS ?</span>
 
           <h2>{currentRoom.factTitle}</h2>
@@ -712,7 +723,7 @@ function RoomPage({ room, onBack }) {
         </div>
       </section>
 
-      <section className="future-section">
+      <section className="future-section reveal">
         <div className="future-glow"></div>
 
         <span className="room-section-label">PROJECTION VERS 2046</span>
@@ -721,10 +732,12 @@ function RoomPage({ room, onBack }) {
 
         <p>{currentRoom.futureText}</p>
 
-        <div className="future-year">2046</div>
+        <div className="future-year">
+          <CountUp from={2006} to={2046} duration={2200} delay={200} onView />
+        </div>
       </section>
 
-      <section className="visitor-idea-section">
+      <section className="visitor-idea-section reveal">
         <span className="room-section-label">PARTICIPEZ À L'AVENIR</span>
 
         <h2>Et vous, qu'imaginez-vous pour 2046 ?</h2>
@@ -764,7 +777,7 @@ function RoomPage({ room, onBack }) {
         </form>
       </section>
 
-      <footer className="room-footer">
+      <footer className="room-footer reveal">
         <a href="/" className="room-logo">
           MÉMOIRE<span>2046</span>
         </a>

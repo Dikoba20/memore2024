@@ -247,11 +247,36 @@ export function Starfield() {
    3. COMPTEUR ANIMÉ
    ========================================================= */
 
-export function CountUp({ from = 0, to, duration = 1600, start = true, delay = 0 }) {
+export function CountUp({
+  from = 0,
+  to,
+  duration = 1600,
+  start = true,
+  delay = 0,
+  onView = false,
+}) {
   const [value, setValue] = useState(from);
+  const [seen, setSeen] = useState(!onView);
+  const spanRef = useRef(null);
+
+  // option : ne démarre que lorsque le nombre arrive à l'écran
+  useEffect(() => {
+    if (!onView || !spanRef.current) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(spanRef.current);
+    return () => io.disconnect();
+  }, [onView]);
 
   useEffect(() => {
-    if (!start) return;
+    if (!start || !seen) return;
     if (prefersReducedMotion()) {
       setValue(to);
       return;
@@ -273,9 +298,13 @@ export function CountUp({ from = 0, to, duration = 1600, start = true, delay = 0
       clearTimeout(timer);
       cancelAnimationFrame(frame);
     };
-  }, [from, to, duration, start, delay]);
+  }, [from, to, duration, start, seen, delay]);
 
-  return <>{value}</>;
+  return (
+    <span ref={spanRef} className="count">
+      {value}
+    </span>
+  );
 }
 
 /* =========================================================
@@ -427,4 +456,327 @@ export function useMotionEffects(enabled) {
 
     return () => cleanups.forEach((fn) => fn());
   }, [enabled]);
+}
+
+/* =========================================================
+   6. TERRE EN 3D (canvas) — vraie texture NASA Blue Marble,
+      rotation continue, lumières des villes côté nuit,
+      on peut la faire tourner à la souris ou au doigt.
+   ========================================================= */
+
+const loadImage = (src) =>
+  new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+
+const readPixels = (img) => {
+  const c = document.createElement("canvas");
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const cx = c.getContext("2d", { willReadFrequently: true });
+  cx.drawImage(img, 0, 0);
+  return cx.getImageData(0, 0, c.width, c.height);
+};
+
+export function Earth({ daySrc, nightSrc, speed = 0.12 }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const reduced = prefersReducedMotion();
+
+    let cancelled = false;
+    let frame;
+    let running = true;
+    let day;
+    let night;
+    let out;
+    let size = 0;
+    let pix; // indices des pixels dans le disque
+    let u0; // longitude de base
+    let vRow; // ligne de texture
+    let light; // éclairage jour/nuit
+    let shade; // assombrissement du bord
+    let rim; // halo atmosphérique
+    let alpha; // anticrénelage du bord
+
+    let rotation = 0.6;
+    let velocity = speed;
+    let dragging = false;
+    let lastX = 0;
+    let last = performance.now();
+
+    const prepare = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const css = canvas.clientWidth || 300;
+      size = Math.min(Math.round(css * dpr), 640);
+      canvas.width = size;
+      canvas.height = size;
+      out = ctx.createImageData(size, size);
+
+      const TW = day.width;
+      const TH = day.height;
+      const r = size / 2;
+      const tilt = (-23.4 * Math.PI) / 180;
+      const ct = Math.cos(tilt);
+      const st = Math.sin(tilt);
+      // soleil en haut à gauche, légèrement devant
+      let L = [-0.78, -0.36, 0.52];
+      const ln = Math.hypot(...L);
+      L = L.map((v) => v / ln);
+
+      const list = [];
+      const aU = [];
+      const aV = [];
+      const aL = [];
+      const aS = [];
+      const aR = [];
+      const aA = [];
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const nx = (x + 0.5 - r) / r;
+          const ny = (y + 0.5 - r) / r;
+          const d2 = nx * nx + ny * ny;
+          if (d2 > 1) continue;
+          const nz = Math.sqrt(1 - d2);
+
+          // inclinaison de l'axe terrestre
+          const X = nx * ct - ny * st;
+          const Y = nx * st + ny * ct;
+
+          const lat = Math.asin(-Y);
+          const lon = Math.atan2(X, nz);
+
+          const dot = nx * L[0] + ny * L[1] + nz * L[2];
+          const t = Math.min(Math.max((dot + 0.12) / 0.4, 0), 1);
+          const dayAmount = t * t * (3 - 2 * t);
+
+          list.push((y * size + x) * 4);
+          aU.push((lon / (2 * Math.PI) + 0.5) * TW);
+          aV.push(Math.min(TH - 1, Math.floor((0.5 - lat / Math.PI) * TH)) * TW);
+          aL.push(dayAmount);
+          aS.push(0.55 + 0.45 * Math.sqrt(nz) + Math.max(dot, 0) * 0.25);
+          aR.push(Math.pow(1 - nz, 3));
+          aA.push(Math.min(1, (1 - Math.sqrt(d2)) * r * 1.5) * 255);
+        }
+      }
+
+      pix = Int32Array.from(list);
+      u0 = Float32Array.from(aU);
+      vRow = Int32Array.from(aV);
+      light = Float32Array.from(aL);
+      shade = Float32Array.from(aS);
+      rim = Float32Array.from(aR);
+      alpha = Uint8ClampedArray.from(aA);
+    };
+
+    const render = () => {
+      const TW = day.width;
+      const D = day.data;
+      const N = night.data;
+      const O = out.data;
+      const offset = (rotation / (2 * Math.PI)) * TW;
+
+      for (let i = 0; i < pix.length; i++) {
+        let u = (u0[i] - offset) % TW;
+        if (u < 0) u += TW;
+        const ti = (vRow[i] + (u | 0)) * 4;
+        const l = light[i];
+        const s = shade[i];
+        const n = (1 - l) * 1.7;
+        const a = rim[i];
+        const o = pix[i];
+
+        O[o] = D[ti] * l * s + N[ti] * n + a * 60 * l;
+        O[o + 1] = D[ti + 1] * l * s + N[ti + 1] * n * 0.85 + a * 170 * l;
+        O[o + 2] = D[ti + 2] * l * s + N[ti + 2] * n * 0.6 + a * 230 * (0.25 + l);
+        O[o + 3] = alpha[i];
+      }
+      ctx.putImageData(out, 0, 0);
+    };
+
+    const loop = (now) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      if (!dragging) {
+        velocity += (speed - velocity) * 0.02; // retour en douceur à la vitesse normale
+        rotation += velocity * dt;
+      }
+      render();
+      if (running && !reduced) frame = requestAnimationFrame(loop);
+    };
+
+    /* --- rotation à la souris / au doigt --- */
+    const down = (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      canvas.setPointerCapture?.(e.pointerId);
+    };
+    const move = (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      lastX = e.clientX;
+      const delta = (dx / canvas.clientWidth) * Math.PI;
+      rotation += delta;
+      velocity = delta * 30;
+      if (reduced) render();
+    };
+    const up = () => {
+      dragging = false;
+    };
+
+    const onResize = () => {
+      if (!day) return;
+      prepare();
+      render();
+    };
+
+    const visibility = new IntersectionObserver(([entry]) => {
+      const was = running;
+      running = entry.isIntersecting;
+      if (running && !was && !reduced && day) {
+        last = performance.now();
+        frame = requestAnimationFrame(loop);
+      }
+    });
+
+    Promise.all([loadImage(daySrc), loadImage(nightSrc)])
+      .then(([d, n]) => {
+        if (cancelled) return;
+        day = readPixels(d);
+        night = readPixels(n);
+        prepare();
+        render();
+        canvas.classList.add("is-loaded");
+        last = performance.now();
+        if (!reduced) frame = requestAnimationFrame(loop);
+      })
+      .catch(() => canvas.classList.add("is-error"));
+
+    visibility.observe(canvas);
+    window.addEventListener("resize", onResize);
+    canvas.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      visibility.disconnect();
+      window.removeEventListener("resize", onResize);
+      canvas.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, [daySrc, nightSrc, speed]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="earth-canvas"
+      aria-label="La Terre qui tourne — faites-la glisser pour la faire tourner"
+      role="img"
+    />
+  );
+}
+
+/* =========================================================
+   7. APPARITION AU DÉFILEMENT — utilisable sur toutes les pages
+      .reveal       → ajoute .visible
+      .reveal-media → ajoute .in-view (images)
+   ========================================================= */
+
+export function useReveal(key) {
+  useEffect(() => {
+    const els = document.querySelectorAll(
+      ".reveal:not(.visible), .reveal-media:not(.in-view)"
+    );
+
+    if (!("IntersectionObserver" in window) || prefersReducedMotion()) {
+      els.forEach((el) => el.classList.add("visible", "in-view"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          el.classList.add(el.classList.contains("reveal") ? "visible" : "in-view");
+          observer.unobserve(el);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+    );
+
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [key]);
+}
+
+/* =========================================================
+   8. IMAGE ANIMÉE : chargement scintillant, dévoilement en
+      rideau, zoom lent (Ken Burns) et parallaxe au défilement
+   ========================================================= */
+
+export function RevealImage({ src, alt, className = "" }) {
+  const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef(null);
+
+  useEffect(() => {
+    setLoaded(false);
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth) setLoaded(true);
+  }, [src]);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!img || prefersReducedMotion()) return;
+
+    let frame;
+    let active = false;
+    const update = () => {
+      const r = img.parentElement.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const p = (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2); // -1 → 1
+      img.style.setProperty("--img-shift", `${(-p * 7).toFixed(2)}%`);
+    };
+    const onScroll = () => {
+      if (!active) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      active = entry.isIntersecting;
+      if (active) update();
+    });
+
+    io.observe(img.parentElement);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  return (
+    <img
+      ref={imgRef}
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onLoad={() => setLoaded(true)}
+      className={`reveal-img ${loaded ? "is-loaded" : ""} ${className}`}
+    />
+  );
 }

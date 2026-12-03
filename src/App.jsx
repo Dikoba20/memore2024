@@ -4,6 +4,15 @@ import "./App.css";
 import RoomPage from "./RoomPage";
 import AdminLogin from "./admin/AdminLogin";
 import AdminDashboard from "./admin/AdminDashboard";
+import "./animations/animations.css";
+import {
+  IntroLoader,
+  Starfield,
+  ScrollProgress,
+  CountUp,
+  useMotionEffects,
+  shouldPlayIntro,
+} from "./animations/Effects";
 
 /* =====================================================
    LES SALLES DU MUSÉE
@@ -259,6 +268,12 @@ function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showAllResults, setShowAllResults] = useState(false);
 
+  /* intro cinématique : une seule fois par session */
+  const [playIntro] = useState(
+    () => !window.location.pathname.startsWith("/admin") && shouldPlayIntro()
+  );
+  const [introDone, setIntroDone] = useState(!playIntro);
+
   /* =====================================================
      GESTION DES PAGES ADMIN
   ===================================================== */
@@ -320,6 +335,14 @@ function App() {
 
     return () => observer.disconnect();
   }, [selectedRoom, adminPath]);
+
+  /* =====================================================
+     EFFETS INTERACTIFS (parallaxe, cartes 3D, boutons…)
+  ===================================================== */
+
+  useMotionEffects(
+    introDone && !selectedRoom && !adminPath.startsWith("/admin")
+  );
 
   /* =====================================================
      RECHERCHE
@@ -388,7 +411,12 @@ function App() {
   ===================================================== */
 
   return (
-    <div className="museum">
+    <div className={`museum ${introDone ? "is-ready" : ""}`}>
+      {playIntro && !introDone && (
+        <IntroLoader onDone={() => setIntroDone(true)} />
+      )}
+
+      <ScrollProgress />
 
       {/* NAVIGATION */}
 
@@ -425,7 +453,12 @@ function App() {
 
       {/* ACCUEIL */}
 
-      <main id="accueil" className="hero">
+      <main
+        id="accueil"
+        className={`hero ${introDone ? "hero-ready" : ""}`}
+      >
+        <Starfield />
+
         <div className="hero-content">
 
           <div className="eyebrow">
@@ -434,8 +467,14 @@ function App() {
           </div>
 
           <h1>
-            Le futur a<br />
-            <span>une mémoire.</span>
+            <span className="line">
+              <span className="line-inner">Le futur a</span>
+            </span>
+            <span className="line">
+              <span className="line-inner">
+                <span className="accent">une mémoire.</span>
+              </span>
+            </span>
           </h1>
 
           <p className="hero-description">
@@ -456,12 +495,23 @@ function App() {
 
           <div className="hero-info">
             <div>
-              <strong>40</strong>
+              <strong>
+                <CountUp to={40} start={introDone} delay={900} />
+              </strong>
               <span>Années d'histoire</span>
             </div>
 
             <div>
-              <strong>2006 — 2046</strong>
+              <strong>
+                2006 —{" "}
+                <CountUp
+                  from={2006}
+                  to={2046}
+                  start={introDone}
+                  delay={900}
+                  duration={2000}
+                />
+              </strong>
               <span>Un voyage dans le temps</span>
             </div>
 
@@ -475,8 +525,13 @@ function App() {
         {/* PLANÈTE ANIMÉE */}
 
         <div className="hero-visual">
-          <div className="orbit orbit-one"></div>
-          <div className="orbit orbit-two"></div>
+          <div className="orbit orbit-one">
+            <span className="satellite"></span>
+          </div>
+          <div className="orbit orbit-two">
+            <span className="satellite"></span>
+            <span className="satellite"></span>
+          </div>
 
           <div className="planet">
             <div className="planet-glow"></div>

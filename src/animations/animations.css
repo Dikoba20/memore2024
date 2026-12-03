@@ -1,0 +1,569 @@
+/* =========================================================
+   MÉMOIRE 2046 — ANIMATIONS
+   Chargé après App.css : ces règles complètent et remplacent
+   les animations de base.
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   1. INTRO CINÉMATIQUE
+   --------------------------------------------------------- */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  pointer-events: all;
+}
+
+.intro-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background:
+    radial-gradient(70% 90% at 50% 100%, rgba(30, 120, 170, 0.18), transparent 70%),
+    var(--bg);
+  transition: transform 1s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+.intro-panel--top {
+  top: 0;
+}
+
+.intro-panel--bottom {
+  bottom: 0;
+  background:
+    radial-gradient(70% 90% at 50% 0%, rgba(30, 120, 170, 0.18), transparent 70%),
+    var(--bg);
+}
+
+.intro--leave .intro-panel--top {
+  transform: translateY(-100%);
+}
+
+.intro--leave .intro-panel--bottom {
+  transform: translateY(100%);
+}
+
+.intro-content {
+  position: relative;
+  z-index: 1;
+  width: min(520px, 84vw);
+  text-align: center;
+  animation: introIn 0.9s var(--ease) both;
+  transition: opacity 0.45s, filter 0.45s, transform 0.6s var(--ease);
+}
+
+.intro--leave .intro-content {
+  opacity: 0;
+  filter: blur(8px);
+  transform: scale(1.08);
+}
+
+.intro-logo {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.32em;
+  color: var(--text);
+}
+
+.intro-logo span {
+  margin-left: 0.2em;
+  font-style: italic;
+  color: var(--gold);
+}
+
+.intro-year {
+  margin: 18px 0 26px;
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 18vw, 10rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffffff 10%, #9fdcec 60%, #3c7ea3);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 80px rgba(82, 224, 238, 0.25);
+}
+
+.intro-bar {
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.intro-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--gold));
+  transform-origin: left;
+  box-shadow: 0 0 12px var(--gold);
+}
+
+.intro-caption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@keyframes introIn {
+  from { opacity: 0; transform: translateY(20px); filter: blur(10px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+/* ---------------------------------------------------------
+   2. BARRE DE PROGRESSION + NAVBAR
+   --------------------------------------------------------- */
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 2px;
+  pointer-events: none;
+}
+
+.scroll-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--gold));
+  box-shadow: 0 0 10px rgba(224, 189, 114, 0.6);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.navbar {
+  transition: height 0.4s var(--ease), top 0.4s var(--ease),
+    background 0.4s, box-shadow 0.4s;
+}
+
+.navbar--scrolled {
+  top: 8px;
+  height: calc(var(--nav-h) - 12px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+.museum.is-ready .navbar {
+  animation: navIn 1s var(--ease) 0.15s both;
+}
+
+@keyframes navIn {
+  from { opacity: 0; translate: 0 -24px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+/* ---------------------------------------------------------
+   3. HERO — entrée orchestrée
+   --------------------------------------------------------- */
+
+.starfield {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* l'ancienne animation globale est remplacée par une cascade */
+.hero .hero-content {
+  animation: none;
+  /* effacement doux quand on défile */
+  opacity: calc(1 - var(--hero-p, 0) * 1.1);
+  translate: 0 calc(var(--hero-p, 0) * -80px);
+}
+
+.hero .hero-visual {
+  translate:
+    calc(var(--px, 0) * 22px)
+    calc(var(--py, 0) * 16px + var(--hero-p, 0) * 120px);
+}
+
+/* Avant la fin de l'intro, tout est caché */
+.hero .eyebrow,
+.hero .hero-description,
+.hero .hero-buttons,
+.hero .hero-info,
+.hero .scroll-indicator,
+.hero .hero-visual,
+.hero .floating-card {
+  opacity: 0;
+}
+
+.hero h1 .line {
+  display: block;
+  overflow: hidden;
+  /* marge pour les accents, l'italique et les jambages */
+  padding: 0.06em 0.12em 0.12em 0;
+  margin-bottom: -0.12em;
+}
+
+/* on neutralise le style « dégradé doré » de App.css sur les wrappers */
+.hero h1 .line,
+.hero h1 .line-inner {
+  font-style: normal;
+  background: none;
+  color: inherit;
+}
+
+.hero h1 .line-inner {
+  display: inline-block;
+  transform: translateY(115%) rotate(4deg);
+  transform-origin: left bottom;
+}
+
+.hero h1 .accent {
+  font-style: italic;
+  background: linear-gradient(
+    100deg,
+    var(--gold-deep) 0%,
+    #f6dc9c 20%,
+    var(--gold) 40%,
+    #fff3d1 50%,
+    var(--gold) 60%,
+    var(--gold-deep) 100%
+  );
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---- quand l'intro est terminée : .hero-ready ---- */
+
+.hero-ready .eyebrow {
+  animation: fadeUp 0.9s var(--ease) 0.05s both;
+}
+
+.hero-ready h1 .line:nth-child(1) .line-inner {
+  animation: lineUp 1.1s var(--ease) 0.15s both;
+}
+
+.hero-ready h1 .line:nth-child(2) .line-inner {
+  animation: lineUp 1.1s var(--ease) 0.3s both;
+}
+
+.hero-ready h1 .accent {
+  animation: shimmer 6s ease-in-out 1.2s infinite;
+}
+
+.hero-ready .hero-description {
+  animation: fadeUp 1s var(--ease) 0.6s both;
+}
+
+.hero-ready .hero-buttons {
+  animation: fadeUp 1s var(--ease) 0.75s both;
+}
+
+.hero-ready .hero-info {
+  animation: fadeUp 1s var(--ease) 0.9s both;
+}
+
+.hero-ready .scroll-indicator {
+  animation: fadeUp 1s var(--ease) 1.4s both;
+}
+
+/* planète : apparition depuis le fond */
+.hero-ready .hero-visual {
+  animation: planetIn 1.8s var(--ease) 0.2s both;
+}
+
+.hero-ready .orbit-one {
+  animation: orbitIn 1.6s var(--ease) 0.5s both, precess 70s linear 2.1s infinite;
+}
+
+.hero-ready .orbit-two {
+  animation: orbitIn2 1.6s var(--ease) 0.65s both, precess2 90s linear 2.25s infinite;
+}
+
+.hero-ready .card-top {
+  animation: cardIn 0.9s var(--ease) 1.2s both, float 7s ease-in-out 2.1s infinite;
+}
+
+.hero-ready .card-bottom {
+  animation: cardIn 0.9s var(--ease) 1.35s both, float 9s ease-in-out 2.25s infinite;
+}
+
+/* profondeur : les cartes bougent plus que la planète */
+.hero .card-top {
+  translate: calc(var(--px, 0) * 18px) calc(var(--py, 0) * 14px);
+}
+
+.hero .card-bottom {
+  translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -10px);
+}
+
+/* atmosphère qui respire */
+.planet::after {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 58%, rgba(82, 224, 238, 0.22) 68%, transparent 76%);
+  animation: breathe 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* satellites qui suivent les orbites */
+.satellite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  offset-path: ellipse(50% 50% at 50% 50%);
+  offset-rotate: 0deg;
+  animation: travel 12s linear infinite;
+}
+
+.orbit-one .satellite {
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold), 0 0 24px rgba(224, 189, 114, 0.7);
+}
+
+.orbit-two .satellite {
+  width: 6px;
+  height: 6px;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan), 0 0 22px rgba(82, 224, 238, 0.7);
+  animation-duration: 18s;
+  animation-direction: reverse;
+}
+
+.orbit-two .satellite + .satellite {
+  animation-delay: -9s;
+  width: 4px;
+  height: 4px;
+}
+
+/* ---------------------------------------------------------
+   4. DÉFILEMENT — révélations plus riches
+   --------------------------------------------------------- */
+
+.intro-section.reveal,
+.section-heading.reveal,
+.rooms-heading.reveal {
+  filter: blur(10px);
+  transition:
+    opacity 1s var(--ease) var(--d, 0s),
+    translate 1s var(--ease) var(--d, 0s),
+    filter 1s var(--ease) var(--d, 0s);
+}
+
+.intro-section.reveal.visible,
+.section-heading.reveal.visible,
+.rooms-heading.reveal.visible {
+  filter: none;
+}
+
+/* soulignement doré qui se dessine sous les mots mis en avant */
+.reveal h2 span {
+  background-image: linear-gradient(90deg, var(--gold), var(--cyan));
+  background-repeat: no-repeat;
+  background-size: 0% 2px;
+  background-position: 0 92%;
+  transition: background-size 1.2s var(--ease) 0.5s;
+}
+
+.reveal.visible h2 span {
+  background-size: 100% 2px;
+}
+
+/* cartes : légère rotation 3D à l'entrée */
+.room-card.reveal,
+.period-card.reveal {
+  scale: 0.96;
+  transition:
+    opacity 0.9s var(--ease) var(--d, 0s),
+    translate 0.9s var(--ease) var(--d, 0s),
+    scale 0.9s var(--ease) var(--d, 0s),
+    transform 0.5s var(--ease),
+    border-color 0.4s,
+    box-shadow 0.5s;
+}
+
+.room-card.reveal.visible,
+.period-card.reveal.visible {
+  scale: 1;
+}
+
+/* inclinaison 3D au survol (variables posées en JS) */
+.room-card.tilt:hover,
+.period-card.tilt:hover {
+  transform:
+    perspective(900px)
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg))
+    translateY(-6px);
+  transition:
+    opacity 0.9s var(--ease),
+    translate 0.9s var(--ease),
+    scale 0.9s var(--ease),
+    transform 0.15s linear,
+    border-color 0.4s,
+    box-shadow 0.5s;
+}
+
+/* bordure lumineuse qui suit la souris */
+.room-card::after,
+.period-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(224, 189, 114, 0.7), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.room-card:hover::after,
+.period-card:hover::after {
+  opacity: 1;
+}
+
+/* boutons magnétiques */
+.magnetic {
+  transition:
+    translate 0.4s var(--ease),
+    transform 0.35s var(--ease),
+    box-shadow 0.35s,
+    border-color 0.3s,
+    background 0.3s,
+    color 0.3s;
+}
+
+/* reflet qui traverse le bouton principal */
+.primary-button {
+  overflow: hidden;
+}
+
+.primary-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: sheen 5s ease-in-out 2.5s infinite;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------
+   5. KEYFRAMES
+   --------------------------------------------------------- */
+
+@keyframes fadeUp {
+  from { opacity: 0; translate: 0 26px; filter: blur(6px); }
+  to   { opacity: 1; translate: 0 0; filter: none; }
+}
+
+@keyframes lineUp {
+  from { transform: translateY(115%) rotate(4deg); }
+  to   { transform: translateY(0) rotate(0); }
+}
+
+@keyframes shimmer {
+  0%, 60%, 100% { background-position: 100% 0; }
+  30%           { background-position: 0% 0; }
+}
+
+@keyframes planetIn {
+  from { opacity: 0; scale: 0.55; filter: blur(18px) brightness(2); }
+  60%  { filter: blur(0) brightness(1.2); }
+  to   { opacity: 1; scale: 1; filter: none; }
+}
+
+@keyframes orbitIn {
+  from { opacity: 0; transform: rotate(-80deg) scale(0.6); }
+  to   { opacity: 1; transform: rotate(-25deg) scale(1); }
+}
+
+@keyframes orbitIn2 {
+  from { opacity: 0; transform: rotate(120deg) scale(0.6); }
+  to   { opacity: 1; transform: rotate(55deg) scale(1); }
+}
+
+@keyframes precess {
+  from { transform: rotate(-25deg); }
+  to   { transform: rotate(335deg); }
+}
+
+@keyframes precess2 {
+  from { transform: rotate(55deg); }
+  to   { transform: rotate(-305deg); }
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.85); filter: blur(8px); }
+  to   { opacity: 1; transform: translateY(0) scale(1); filter: none; }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.04); }
+}
+
+@keyframes travel {
+  from { offset-distance: 0%; }
+  to   { offset-distance: 100%; }
+}
+
+@keyframes sheen {
+  0%, 70%, 100% { transform: translateX(-120%); }
+  85%           { transform: translateX(120%); }
+}
+
+/* ---------------------------------------------------------
+   6. ACCESSIBILITÉ ET MOBILE
+   --------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .eyebrow,
+  .hero .hero-description,
+  .hero .hero-buttons,
+  .hero .hero-info,
+  .hero .scroll-indicator,
+  .hero .hero-visual,
+  .floating-card {
+    opacity: 1;
+  }
+
+  .hero h1 .line-inner {
+    transform: none;
+  }
+
+  .satellite,
+  .primary-button::after {
+    display: none;
+  }
+
+  .intro-section.reveal,
+  .section-heading.reveal,
+  .rooms-heading.reveal {
+    filter: none;
+  }
+}
+
+@media (hover: none) {
+  .hero .hero-visual,
+  .hero .card-top,
+  .hero .card-bottom {
+    translate: 0 0;
+  }
+}
